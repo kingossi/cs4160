@@ -18,8 +18,7 @@ from ipv8_service import IPv8
 COMMUNITY_ID = bytes.fromhex("2c1cc6e35ff484f99ebdfb6108477783c0102881")
 
 SERVER_PUBLIC_KEY_HEX = (
-    "4c69624e61434c504b3a86b23934a28d669c390e2d1fc0b0870706c4591cc0cb178bc5a811da6d87d27ef"
-    "319b2638ef60cc8d119724f4c53a1ebfad919c3ac4136c501ce5c09364e0ebb"
+    "4c69624e61434c504b3a86b23934a28d669c390e2d1fc0b0870706c4591cc0cb178bc5a811da6d87d27ef319b2638ef60cc8d119724f4c53a1ebfad919c3ac4136c501ce5c09364e0ebb"
 )
 
 DIFFICULTY_BITS = 28
@@ -175,7 +174,7 @@ class Lab1Community(Community, PeerObserver):
         self.register_task(
             "submit_to_server",
             periodic_submit_attempt,
-            interval=3.0,
+            interval=1.0,
             delay=0.0,
         )
 
@@ -262,7 +261,18 @@ async def main() -> None:
     builder.add_overlay(
         "Lab1Community",
         "lab1 key",
-        [WalkerDefinition(Strategy.RandomWalk, 20, {"timeout": 3.0})],
+        [
+            WalkerDefinition(Strategy.RandomWalk, 60, {"timeout": 1.0}),
+            WalkerDefinition(
+                Strategy.EdgeWalk,
+                60,
+                {
+                    "edge_length": 4,
+                    "neighborhood_size": 8,
+                    "edge_timeout": 3.0,
+                },
+            ),
+        ],
         default_bootstrap_defs,
         {},
         [("started",)],
